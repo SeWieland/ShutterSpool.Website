@@ -1,0 +1,27 @@
+{
+  "name": "shutterspool-website",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "26.13.1",
+    "npm": "12.2.3"
+  },
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt generate",
+    "preview": "serve --no-clipboard --listen tcp://127.0.0.1:4173 .output/public",
+    "test": "node --test tests/static.test.mjs"
+  },
+  "devDependencies": {
+    "nuxt": "4.7.1",
+    "serve": "14.2.8"
+  },
+  "overrides": {
+    "readdir-glob": {
+      "minimatch": "11.0.10"
+    },
+    "@mapbox/node-pre-gyp": {
+      "tar": "8.1.3"
+    }
+  }
+}
