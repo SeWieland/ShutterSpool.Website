@@ -11,7 +11,7 @@ export default defineNuxtConfig({
     },
   },
   nitro: {
-    prerender: { routes: ['/'], ignore: ['/200.html', '/404.html'] },
+    prerender: { routes: ['/'], ignore: ['/200.html', '/404.html', '/privacy/'] },
   },
   app: {
     head: {

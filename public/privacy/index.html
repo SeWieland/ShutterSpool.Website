@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Privacy information for the ShutterSpool website.">
+  <link rel="canonical" href="https://shutterspool.com/privacy/">
+  <title>Privacy | ShutterSpool</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111315;
+      --ink: #f0f3f7;
+      --muted: #b4beca;
+      --accent: #6d92ff;
+      --line: #3c424a;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 1rem/1.6 system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: inherit; text-decoration-thickness: .08em; text-underline-offset: .25em; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .page { width: min(91%, 96rem); margin: auto; }
+    header, footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    header { min-height: 5rem; border-bottom: 1px solid var(--line); font-weight: 800; }
+    header a, footer a { display: inline-flex; align-items: center; min-height: 44px; }
+    main { max-width: 62ch; min-height: 55vh; padding: clamp(4rem, 10vw, 8rem) 0; }
+    h1 { margin: 0 0 1.25rem; font-size: clamp(2.5rem, 7vw, 4.5rem); font-weight: 500; letter-spacing: -.03em; line-height: 1; }
+    p { margin: 0; color: var(--muted); }
+    p + p { margin-top: 1rem; }
+    footer { border-top: 1px solid var(--line); padding: 1rem 0; color: var(--muted); font-size: .9rem; }
+    @media (max-width: 29rem) { header { min-height: 4.1rem; } footer { align-items: flex-start; flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header><a href="/">ShutterSpool</a></header>
+    <main>
+      <h1>Privacy</h1>
+      <p>This site uses no analytics or ad trackers. It is hosted by <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages</a>, which logs visitor IP addresses for security.</p>
+    </main>
+    <footer>
+      <a href="/">Back to ShutterSpool</a>
+      <a href="mailto:support@shutterspool.com">Contact ShutterSpool</a>
+    </footer>
+  </div>
+</body>
+</html>

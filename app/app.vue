@@ -66,6 +66,7 @@ useSeoMeta({
         <nav aria-label="Project links">
           <a href="https://github.com/sponsors/SeWieland">Donate</a>
           <a href="mailto:support@shutterspool.com?subject=ShutterSpool%20commercial%20inquiry">Commercial interest by email</a>
+          <a href="/privacy/">Privacy</a>
         </nav>
         <small>support@shutterspool.com · Subject: ShutterSpool commercial inquiry</small>
       </div>
