@@ -41,5 +41,29 @@ test('the static landing page exposes the story, visitor links and assets', asyn
 
   assert.equal((await fetch(new URL('/missing-page', preview))).status, 404)
   const sitemap = await (await fetch(new URL('/sitemap.xml', preview))).text()
-  assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]), ['https://shutterspool.com/'])
+  assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]), [
+    'https://shutterspool.com/',
+    'https://shutterspool.com/privacy/',
+  ])
+})
+
+test('the privacy notice is available from the footer and sitemap', async () => {
+  const homepage = await (await fetch(preview)).text()
+  assert.match(homepage, /<a href="\/privacy\/">Privacy<\/a>/)
+
+  const page = await fetch(new URL('/privacy/', preview))
+  assert.equal(page.status, 200)
+  assert.match(page.headers.get('content-type'), /^text\/html\b/)
+  const html = await page.text()
+  assert.match(html, /<title>Privacy \| ShutterSpool<\/title>/)
+  assert.match(html, /rel="canonical" href="https:\/\/shutterspool\.com\/privacy\/"/)
+  assert.match(html, /no analytics or ad trackers/)
+  assert.match(html, /visitor IP addresses for security/)
+  assert.match(html, /https:\/\/docs\.github\.com\/en\/pages\/getting-started-with-github-pages\/what-is-github-pages#data-collection/)
+
+  const sitemap = await (await fetch(new URL('/sitemap.xml', preview))).text()
+  assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]), [
+    'https://shutterspool.com/',
+    'https://shutterspool.com/privacy/',
+  ])
 })
