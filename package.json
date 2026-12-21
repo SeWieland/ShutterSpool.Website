@@ -10,7 +10,7 @@
     "dev": "nuxt dev",
     "build": "nuxt generate",
     "preview": "serve --no-clipboard --listen tcp://127.0.0.1:4173 .output/public",
-    "test": "node --test tests/static.test.mjs"
+    "test": "node --test tests/static.test.mjs tests/pages-assets.test.mjs"
   },
   "devDependencies": {
     "nuxt": "4.7.1",
