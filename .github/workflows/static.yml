@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      recover_without_cached_assets:
+        description: During an outage, skip cached assets that older pages may still need
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,6 +34,8 @@ jobs:
     name: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      artifact: website-${{ github.sha }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,14 +60,9 @@ jobs:
           npm test
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: website-${{ github.sha }}
+          name: website-${{ github.sha }}-${{ github.run_attempt }}
           path: .output/public/
           if-no-files-found: error
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        with:
-          path: .output/public/
-
   deploy:
     needs: build
     concurrency:
@@ -70,15 +72,37 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+      actions: read
+      deployments: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Check revision before preparing the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare the Pages site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVER_WITHOUT_CACHED_ASSETS: ${{ github.event_name == 'workflow_dispatch' && inputs.recover_without_cached_assets }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name "${{ needs.build.outputs.artifact }}" --dir "$RUNNER_TEMP/site"
+          node scripts/retain-pages-assets.mjs "$RUNNER_TEMP/site"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/site
       - name: Check that this revision is still current
         env:
           GH_TOKEN: ${{ github.token }}
         run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
