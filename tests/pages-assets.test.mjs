@@ -1,11 +1,19 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
-import { retiredAssets, verifyAsset } from '../scripts/retain-pages-assets.mjs'
+import { bootstrapManifest, retiredAssets, verifyAsset } from '../scripts/retain-pages-assets.mjs'
 
 const bytes = Buffer.from('previous script')
 const sha256 = createHash('sha256').update(bytes).digest('hex')
 const previous = 'a'.repeat(40)
+
+test('bootstrap accepts the deployed pre-manifest revision and rejects a different one', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../scripts/pages-bootstrap-assets.json', import.meta.url), 'utf8'))
+  const deployed = '730618b1bed1e8ece5bfe24185b5e85e90dbae35'
+  assert.ok(retiredAssets(bootstrapManifest(manifest, deployed), {}, deployed, 100).length > 0)
+  assert.throws(() => bootstrapManifest(manifest, previous), /No bootstrap for live revision/)
+})
 
 test('retains previous and recently retired assets until expiry', () => {
   const manifest = {

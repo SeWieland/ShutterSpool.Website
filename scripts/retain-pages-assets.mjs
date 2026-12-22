@@ -35,6 +35,13 @@ export function verifyAsset(name, bytes, sha256) {
   if (digest(bytes) !== sha256) throw new Error(`Recovered asset does not match ${name}`)
 }
 
+export function bootstrapManifest(manifest, previous) {
+  if (manifest.revision !== previous) {
+    throw new Error(`No bootstrap for live revision ${previous}; verify the deployed build before updating the bootstrap`)
+  }
+  return manifest
+}
+
 async function prepare(site, revision) {
   async function assets(directory = '_nuxt') {
     const files = {}
@@ -71,7 +78,7 @@ async function prepare(site, revision) {
     }
     const response = await get(`${origin}/asset-manifest.json?t=${now}`)
     const manifest = response.status === 404
-      ? JSON.parse(await readFile(new URL('./pages-bootstrap-assets.json', import.meta.url), 'utf8'))
+      ? bootstrapManifest(JSON.parse(await readFile(new URL('./pages-bootstrap-assets.json', import.meta.url), 'utf8')), previous)
       : response.ok ? await response.json() : null
     for (const [name, entry] of retiredAssets(manifest, current, previous, now)) {
       const asset = await get(`${origin}/${name}`)
